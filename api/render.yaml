@@ -4,6 +4,8 @@ services:
   - type: web
     name: langgraph-rag-api
     runtime: python
+    # Ne redéploie qu'une fois les checks GitHub (tests) au vert.
+    autoDeployTrigger: checksPass
     rootDir: api
     # PyTorch CPU-only pour alléger le build et éviter CUDA sur des instances sans GPU
     buildCommand: pip install --extra-index-url https://download.pytorch.org/whl/cpu -r requirements.txt

@@ -15,7 +15,22 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Les tests de l'API bloquent la publication du front.
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Tests API (dépendances légères, les modules lourds sont importés à la demande)
+        working-directory: api
+        run: |
+          pip install fastapi pydantic python-dotenv python-multipart pytest pytest-asyncio
+          pytest -q
+
   build-and-deploy:
+    needs: test
     runs-on: ubuntu-latest
     env:
       NEXT_PUBLIC_BASE_PATH: ${{ vars.NEXT_PUBLIC_BASE_PATH || '/Langgraph-RAG' }}
