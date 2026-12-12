@@ -22,6 +22,17 @@ services:
         value: /data/chroma
       - key: GITHUB_PAGES_ORIGIN
         sync: false
+      # Clé exigée (en-tête X-Admin-Key) pour importer, supprimer et régler.
+      # Render la génère : copie sa valeur depuis l'onglet Environment, puis saisis-la dans le front.
+      - key: ADMIN_API_KEY
+        generateValue: true
+      # Plafonds (valeurs par défaut) : taille d'import et questions
+      - key: MAX_UPLOAD_MB
+        value: "20"
+      - key: QUERY_RATE_LIMIT
+        value: "20"
+      - key: QUERY_DAILY_LIMIT
+        value: "500"
       # Optionnel : exiger Origin/Referer (déjà activé si GITHUB_PAGES_ORIGIN est défini)
       # - key: REQUIRE_ORIGIN_CHECK
       #   value: "true"

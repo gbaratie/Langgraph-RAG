@@ -26,7 +26,7 @@ jobs:
       - name: Tests API (dépendances légères, les modules lourds sont importés à la demande)
         working-directory: api
         run: |
-          pip install fastapi pydantic python-dotenv python-multipart pytest pytest-asyncio
+          pip install fastapi pydantic python-dotenv python-multipart pytest pytest-asyncio httpx
           pytest -q
 
   build-and-deploy:

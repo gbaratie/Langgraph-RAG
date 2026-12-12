@@ -13,6 +13,7 @@ import Alert from '@mui/material/Alert';
 import Paper from '@mui/material/Paper';
 import CircularProgress from '@mui/material/CircularProgress';
 import Slider from '@mui/material/Slider';
+import AdminKeyField from '@/components/AdminKeyField';
 import { getSettings, updateSettings, type Settings } from '@/lib/api';
 
 export default function SettingsPage() {
@@ -128,6 +129,7 @@ export default function SettingsPage() {
       <Typography variant="h4" gutterBottom>
         Paramètres
       </Typography>
+      <AdminKeyField />
       <Typography color="text.secondary" paragraph>
         Configurez le découpage des chunks et les options Docling pour l&apos;ingestion des documents.
       </Typography>

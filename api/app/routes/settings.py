@@ -1,9 +1,10 @@
 """Routes de gestion des paramètres (chunks, Docling)."""
 import logging
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import ValidationError
 
+from app.security import require_admin
 from app.services.settings_service import get_settings, update_settings
 
 router = APIRouter()
@@ -16,7 +17,7 @@ async def settings_get():
     return get_settings()
 
 
-@router.put("")
+@router.put("", dependencies=[Depends(require_admin)])
 async def settings_update(settings: dict):
     """Met à jour les paramètres (fusion partielle avec la config actuelle)."""
     try:

@@ -11,6 +11,51 @@ function defaultHeaders(extra: Record<string, string> = {}): Record<string, stri
   return headers;
 }
 
+const ADMIN_KEY_STORAGE = 'rag_admin_key';
+
+/** Clé d'administration saisie par l'utilisateur (onglet courant uniquement). */
+export function getAdminKey(): string | null {
+  try {
+    return typeof window === 'undefined' ? null : sessionStorage.getItem(ADMIN_KEY_STORAGE);
+  } catch {
+    return null;
+  }
+}
+
+export function setAdminKey(key: string): void {
+  try {
+    sessionStorage.setItem(ADMIN_KEY_STORAGE, key);
+  } catch {
+    /* stockage indisponible : la clé ne sera pas retenue */
+  }
+}
+
+export function clearAdminKey(): void {
+  try {
+    sessionStorage.removeItem(ADMIN_KEY_STORAGE);
+  } catch {
+    /* rien à faire */
+  }
+}
+
+/** Headers des routes d'administration : ajoute X-Admin-Key si la clé a été saisie. */
+function adminHeaders(extra: Record<string, string> = {}): Record<string, string> {
+  const headers = defaultHeaders(extra);
+  const key = getAdminKey();
+  if (key) headers['X-Admin-Key'] = key;
+  return headers;
+}
+
+/** Message lisible pour les refus d'administration ou de limite. */
+async function errorFrom(res: Response, fallback: string): Promise<Error> {
+  if (res.status === 401) return new Error('Clé d’administration manquante ou invalide.');
+  if (res.status === 413) return new Error('Fichier trop volumineux.');
+  if (res.status === 429) return new Error('Trop de requêtes, réessayez dans quelques minutes.');
+  if (res.status === 503) return new Error('Administration désactivée sur le serveur.');
+  const text = await res.text();
+  return new Error(text || fallback);
+}
+
 export async function healthCheck(): Promise<{ status: string }> {
   const res = await fetch(`${API_URL}/health`, { headers: defaultHeaders() });
   if (!res.ok) throw new Error('Health check failed');
@@ -32,10 +77,7 @@ export async function queryRag(question: string): Promise<QueryRagResponse> {
     headers: defaultHeaders({ 'Content-Type': 'application/json' }),
     body: JSON.stringify({ question }),
   });
-  if (!res.ok) {
-    const err = await res.text();
-    throw new Error(err || 'Query failed');
-  }
+  if (!res.ok) throw await errorFrom(res, 'Query failed');
   return res.json();
 }
 
@@ -53,13 +95,10 @@ export async function ingestFile(file: File): Promise<IngestResponse> {
   form.append('file', file);
   const res = await fetch(`${API_URL}/api/rag/ingest`, {
     method: 'POST',
-    headers: defaultHeaders(),
+    headers: adminHeaders(),
     body: form,
   });
-  if (!res.ok) {
-    const err = await res.text();
-    throw new Error(err || 'Ingest failed');
-  }
+  if (!res.ok) throw await errorFrom(res, 'Ingest failed');
   return res.json();
 }
 
@@ -75,13 +114,10 @@ export async function ingestFileWithProgress(
   form.append('file', file);
   const res = await fetch(`${API_URL}/api/rag/ingest-stream`, {
     method: 'POST',
-    headers: defaultHeaders(),
+    headers: adminHeaders(),
     body: form,
   });
-  if (!res.ok) {
-    const err = await res.text();
-    throw new Error(err || 'Ingest failed');
-  }
+  if (!res.ok) throw await errorFrom(res, 'Ingest failed');
   const reader = res.body?.getReader();
   if (!reader) throw new Error('No response body');
   const decoder = new TextDecoder();
@@ -154,9 +190,9 @@ export async function getVectorMap(): Promise<{
 export async function deleteDocument(docId: string): Promise<void> {
   const res = await fetch(`${API_URL}/api/rag/documents/${encodeURIComponent(docId)}`, {
     method: 'DELETE',
-    headers: defaultHeaders(),
+    headers: adminHeaders(),
   });
-  if (!res.ok) throw new Error('Delete failed');
+  if (!res.ok) throw await errorFrom(res, 'Delete failed');
 }
 
 export async function reingestDocument(docId: string, file: File): Promise<IngestResponse> {
@@ -164,13 +200,10 @@ export async function reingestDocument(docId: string, file: File): Promise<Inges
   form.append('file', file);
   const res = await fetch(`${API_URL}/api/rag/documents/${encodeURIComponent(docId)}/reingest`, {
     method: 'POST',
-    headers: defaultHeaders(),
+    headers: adminHeaders(),
     body: form,
   });
-  if (!res.ok) {
-    const err = await res.text();
-    throw new Error(err || 'Reingest failed');
-  }
+  if (!res.ok) throw await errorFrom(res, 'Reingest failed');
   return res.json();
 }
 
@@ -207,12 +240,9 @@ export async function getSettings(): Promise<Settings> {
 export async function updateSettings(settings: Partial<Settings>): Promise<Settings> {
   const res = await fetch(`${API_URL}/api/settings`, {
     method: 'PUT',
-    headers: defaultHeaders({ 'Content-Type': 'application/json' }),
+    headers: adminHeaders({ 'Content-Type': 'application/json' }),
     body: JSON.stringify(settings),
   });
-  if (!res.ok) {
-    const err = await res.text();
-    throw new Error(err || 'Update settings failed');
-  }
+  if (!res.ok) throw await errorFrom(res, 'Update settings failed');
   return res.json();
 }

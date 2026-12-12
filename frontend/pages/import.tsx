@@ -13,6 +13,7 @@ import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import CircularProgress from '@mui/material/CircularProgress';
 import Paper from '@mui/material/Paper';
+import AdminKeyField from '@/components/AdminKeyField';
 import {
   ingestFileWithProgress,
   listDocuments,
@@ -130,6 +131,7 @@ export default function ImportPage() {
       <Typography variant="h4" gutterBottom>
         Import de documents
       </Typography>
+      <AdminKeyField />
       <Typography color="text.secondary" paragraph>
         Importez des PDF ou fichiers texte. Ils seront convertis en chunks pour le RAG.
       </Typography>
