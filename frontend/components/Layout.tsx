@@ -7,6 +7,7 @@ import Typography from '@mui/material/Typography';
 import Button from '@mui/material/Button';
 import Container from '@mui/material/Container';
 import { siteName, navItems } from '@/config/site';
+import ServerWakeNotice from '@/components/ServerWakeNotice';
 
 type LayoutProps = {
   children: React.ReactNode;
@@ -47,6 +48,7 @@ export default function Layout({ children, title }: LayoutProps) {
       <Container maxWidth="lg" sx={{ py: 3 }}>
         {children}
       </Container>
+      <ServerWakeNotice />
     </>
   );
 }
